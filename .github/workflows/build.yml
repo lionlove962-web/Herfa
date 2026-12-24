@@ -28,27 +28,41 @@ jobs:
           mkdir -p android-webview/app/src/main/assets
           mkdir -p android-webview/app/src/main/res/drawable
 
-          # البحث عن ملف HTML في المستودع ونسخه داخل التطبيق
+          # البحث عن أي ملف HTML في المستودع بالكامل
           HTML_FILE=""
           if [ -f "index.html" ]; then
             HTML_FILE="index.html"
           else
-            HTML_FILE=$(find . -maxdepth 2 -name "*.html" -not -path "./android-webview/*" | head -n 1)
+            HTML_FILE=$(find . -type f -iname "*.html" -not -path "./android-webview/*" -not -path "./.git/*" | head -n 1 || true)
           fi
 
-          if [ -z "$HTML_FILE" ]; then
-            echo "ERROR: No HTML file found in repository!"
-            exit 1
+          if [ -n "$HTML_FILE" ]; then
+            echo "Using HTML file: $HTML_FILE"
+            cp "$HTML_FILE" android-webview/app/src/main/assets/index.html
+          else
+            echo "WARNING: No HTML file found in repository; creating fallback redirect page."
+            cat << 'EOF' > android-webview/app/src/main/assets/index.html
+          <!doctype html>
+          <html lang="ar" dir="rtl">
+          <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width,initial-scale=1">
+            <title>الحرفي المميز</title>
+            <meta http-equiv="refresh" content="0;url=https://lionlove962-web.github.io/Herfa/">
+          </head>
+          <body style="font-family:sans-serif;text-align:center;padding:40px;background:#0f172a;color:#fff;">
+            <h2>الحرفي المميز</h2>
+            <p>جاري التحويل إلى النسخة المباشرة...</p>
+            <a href="https://lionlove962-web.github.io/Herfa/" style="color:#f59e0b;">فتح الرابط يدوياً</a>
+          </body>
+          </html>
+          EOF
           fi
-          echo "Using HTML file: $HTML_FILE"
-          cp "$HTML_FILE" android-webview/app/src/main/assets/index.html
 
-          # نسخ أي ملفات CSS أو JS أو صور مرافقة إن وجدت في الجذر
-          for ext in css js png jpg jpeg svg webp; do
-            for f in *."$ext"; do
-              [ -f "$f" ] && cp "$f" android-webview/app/src/main/assets/ || true
-            done
-          done
+          # نسخ أي ملفات CSS أو JS أو صور مرافقة إن وجدت
+          find . -type f \( -iname "*.css" -o -iname "*.js" -o -iname "*.png" -o -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.svg" -o -iname "*.webp" \) \
+            -not -path "./android-webview/*" -not -path "./.git/*" \
+            -exec cp {} android-webview/app/src/main/assets/ \; 2>/dev/null || true
 
           # إنشاء أيقونة التطبيق داخل res/drawable
           cat << 'EOF' > android-webview/app/src/main/res/drawable/ic_launcher.xml

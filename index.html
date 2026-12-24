@@ -2,24 +2,415 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
   <title>الحرفي المميز - نسخة العراق</title>
   <style>
-    body { font-family: sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 20px; }
-    .card { background: #1e293b; border-radius: 16px; padding: 20px; max-width: 520px; margin: auto; }
-    .badge { display: inline-block; background: #f59e0b; color: #0f172a; padding: 4px 10px; border-radius: 999px; font-weight: bold; font-size: 13px; }
-    .box { background: #0f172a; border-radius: 12px; padding: 14px; margin-top: 14px; line-height: 1.8; }
+    :root{
+      --bg:#0b1120;
+      --panel:#111827;
+      --card:#1e293b;
+      --muted:#94a3b8;
+      --text:#f8fafc;
+      --accent:#f59e0b;
+      --accent-2:#d97706;
+      --ok:#10b981;
+      --danger:#ef4444;
+      --line:rgba(255,255,255,.09);
+    }
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Kufi Arabic",sans-serif;
+      background:var(--bg);
+      color:var(--text);
+      padding-bottom:84px;
+    }
+    header{
+      position:sticky;top:0;z-index:20;
+      background:rgba(11,17,32,.92);
+      backdrop-filter:blur(10px);
+      border-bottom:1px solid var(--line);
+      padding:14px 16px;
+      display:flex;align-items:center;justify-content:space-between;gap:10px;
+    }
+    .brand{display:flex;align-items:center;gap:10px}
+    .logo{
+      width:38px;height:38px;border-radius:12px;
+      background:linear-gradient(135deg,var(--accent),var(--accent-2));
+      color:#0b1120;font-weight:900;display:grid;place-items:center;font-size:18px;
+    }
+    .brand h1{margin:0;font-size:16px;line-height:1.2}
+    .brand small{color:var(--muted);font-size:11px}
+    .pill{
+      background:rgba(245,158,11,.15);color:#fbbf24;
+      border:1px solid rgba(245,158,11,.35);
+      padding:5px 10px;border-radius:999px;font-size:11px;font-weight:700;
+      white-space:nowrap;
+    }
+    main{padding:14px;max-width:780px;margin:auto}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+    .stat{
+      background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;
+    }
+    .stat .k{color:var(--muted);font-size:11px}
+    .stat .v{font-size:17px;font-weight:800;margin-top:4px}
+    .card{
+      background:var(--panel);border:1px solid var(--line);border-radius:16px;
+      padding:14px;margin-bottom:12px;
+    }
+    .row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+    .title{font-weight:800;font-size:15px}
+    .muted{color:var(--muted);font-size:13px;line-height:1.6}
+    .tag{
+      display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;
+      background:var(--card);color:#e2e8f0;border:1px solid var(--line);
+    }
+    .tag.live{background:rgba(16,185,129,.15);color:#34d399;border-color:rgba(16,185,129,.35)}
+    .tag.booked{background:rgba(245,158,11,.15);color:#fbbf24;border-color:rgba(245,158,11,.35)}
+    .btn{
+      border:0;border-radius:12px;padding:10px 14px;font-weight:800;font-size:13px;
+      cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    }
+    .btn-primary{background:var(--accent);color:#0b1120}
+    .btn-ok{background:var(--ok);color:#06281e}
+    .btn-ghost{background:var(--card);color:var(--text);border:1px solid var(--line)}
+    .btn-danger{background:rgba(239,68,68,.15);color:#fca5a5;border:1px solid rgba(239,68,68,.35)}
+    input,select,textarea{
+      width:100%;background:var(--card);color:var(--text);
+      border:1px solid var(--line);border-radius:12px;padding:11px 12px;
+      font-size:14px;outline:none;margin-top:6px;margin-bottom:10px;
+    }
+    label{font-size:12px;color:var(--muted);font-weight:700}
+    .filters{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}
+    .chip{
+      background:var(--panel);border:1px solid var(--line);color:var(--muted);
+      padding:7px 12px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer;
+    }
+    .chip.active{background:var(--accent);color:#0b1120;border-color:var(--accent)}
+    .wallet-box{
+      background:linear-gradient(135deg,#1e293b,#0f172a);
+      border:1px solid rgba(245,158,11,.35);
+      border-radius:18px;padding:16px;margin-bottom:12px;
+    }
+    .copy-row{
+      display:flex;align-items:center;justify-content:space-between;gap:10px;
+      background:rgba(0,0,0,.3);padding:10px 12px;border-radius:12px;margin-top:10px;
+    }
+    nav{
+      position:fixed;bottom:0;left:0;right:0;z-index:20;
+      background:rgba(11,17,32,.96);border-top:1px solid var(--line);
+      display:grid;grid-template-columns:repeat(4,1fr);padding:6px 4px;
+    }
+    .nav-btn{
+      background:none;border:0;color:var(--muted);padding:6px 2px;
+      display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:700;cursor:pointer;
+    }
+    .nav-btn.active{color:var(--accent)}
+    .toast{
+      position:fixed;bottom:76px;left:50%;transform:translateX(-50%);
+      background:#0f172a;color:#fff;border:1px solid var(--accent);
+      padding:10px 16px;border-radius:999px;font-size:13px;font-weight:700;
+      z-index:50;display:none;box-shadow:0 10px 30px rgba(0,0,0,.45);
+    }
+    .hidden{display:none}
+    .meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--muted)}
   </style>
 </head>
 <body>
-  <div class="card">
-    <span class="badge">نسخة العراق</span>
-    <h1>الحرفي المميز</h1>
-    <p>نظام بث الطلبات المباشر للحرفيين في العراق.</p>
-    <div class="box">
-      <div>العمولة: 10% تُخصم من الحرفي.</div>
-      <div>شحن المحفظة: <strong>07838728822</strong></div>
+  <header>
+    <div class="brand">
+      <div class="logo">ح</div>
+      <div>
+        <h1>الحرفي المميز</h1>
+        <small>بث مباشر • عمولة 10%</small>
+      </div>
     </div>
-  </div>
+    <span class="pill">نسخة العراق</span>
+  </header>
+
+  <main>
+    <section class="stats">
+      <div class="stat">
+        <div class="k">رصيد المحفظة</div>
+        <div class="v" id="statBalance">0 د.ع</div>
+      </div>
+      <div class="stat">
+        <div class="k">طلبات متاحة</div>
+        <div class="v" id="statLive">0</div>
+      </div>
+      <div class="stat">
+        <div class="k">محجوزة / منجزة</div>
+        <div class="v" id="statDone">0</div>
+      </div>
+    </section>
+
+    <!-- تبويب 1: البث المباشر -->
+    <section id="tab-feed">
+      <input id="searchInput" placeholder="ابحث عن منطقة أو خدمة (مثال: الرشاد، مضخة، سباكة)...">
+      <div class="filters" id="categoryChips"></div>
+      <div id="feedList"></div>
+    </section>
+
+    <!-- تبويب 2: نشر طلب -->
+    <section id="tab-post" class="hidden">
+      <div class="card">
+        <div class="title" style="margin-bottom:10px">إرسال طلب صيانة للبث الفوري</div>
+        <label>التخصص</label>
+        <select id="pCat">
+          <option>سباكة وتأسيسات</option>
+          <option>كهرباء ومفاتيح ذكية</option>
+          <option>تبريد وتكييف</option>
+          <option>نجارة وأبواب</option>
+          <option>صباغة وديكور</option>
+        </select>
+        <label>المنطقة / الحي</label>
+        <input id="pArea" placeholder="مثال: بغداد - الرشاد">
+        <label>السعر المتوقع (دينار عراقي)</label>
+        <input id="pPrice" type="number" placeholder="مثال: 35000">
+        <label>وصف المشكلة</label>
+        <textarea id="pDesc" rows="3" placeholder="اكتب تفاصيل العمل المطلوب..."></textarea>
+        <button class="btn btn-primary" style="width:100%" onclick="addOrder()">بث الطلب الآن</button>
+      </div>
+    </section>
+
+    <!-- تبويب 3: المحفظة -->
+    <section id="tab-wallet" class="hidden">
+      <div class="wallet-box">
+        <div class="muted">محفظة الحرفي (نسخة العراق)</div>
+        <div style="font-size:26px;font-weight:900;margin:6px 0" id="walletBalance">0 د.ع</div>
+        <div class="muted">يُخصم 10% عمولة منصة عند قبول أو إتمام الطلب.</div>
+        <div class="copy-row">
+          <div>
+            <div class="muted" style="font-size:11px">رقم شحن المحفظة</div>
+            <strong style="font-size:16px;letter-spacing:.5px">07838728822</strong>
+          </div>
+          <button class="btn btn-ghost" onclick="copyWallet()">نسخ الرقم</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="title" style="margin-bottom:8px">تسجيل شحن رصيد (محلي)</div>
+        <label>مبلغ الشحن (د.ع)</label>
+        <input id="topupAmount" type="number" placeholder="مثال: 25000">
+        <button class="btn btn-ok" style="width:100%" onclick="topupWallet()">إضافة الرصيد للمحفظة</button>
+      </div>
+
+      <div class="card">
+        <div class="title" style="margin-bottom:8px">سجل العمليات</div>
+        <div id="txList" class="muted">لا توجد عمليات بعد.</div>
+      </div>
+    </section>
+
+    <!-- تبويب 4: طلباتي -->
+    <section id="tab-mine" class="hidden">
+      <div id="mineList"></div>
+      <button class="btn btn-danger" style="width:100%;margin-top:8px" onclick="resetDemo()">إعادة ضبط البيانات التجريبية</button>
+    </section>
+  </main>
+
+  <nav>
+    <button class="nav-btn active" data-tab="feed" onclick="switchTab('feed',this)"><span>📡</span><span>البث</span></button>
+    <button class="nav-btn" data-tab="post" onclick="switchTab('post',this)"><span>➕</span><span>طلب جديد</span></button>
+    <button class="nav-btn" data-tab="wallet" onclick="switchTab('wallet',this)"><span>💳</span><span>المحفظة</span></button>
+    <button class="nav-btn" data-tab="mine" onclick="switchTab('mine',this)"><span>📋</span><span>طلباتي</span></button>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const WALLET_PHONE = "07838728822";
+    const CATEGORIES = ["الكل","سباكة وتأسيسات","كهرباء ومفاتيح ذكية","تبريد وتكييف","نجارة وأبواب","صباغة وديكور"];
+    let activeCategory = "الكل";
+
+    const DEFAULT_STATE = {
+      balance: 50000,
+      tx: [{ id: 1, text: "رصيد افتتاحي تجريبي", amount: 50000, time: "الآن" }],
+      orders: [
+        { id: 101, cat: "سباكة وتأسيسات", area: "بغداد - الرشاد", price: 40000, desc: "فحص مضخة ماء منزلية وتبديل صمام عدم رجوع.", status: "live", time: "قبل دقيقتين" },
+        { id: 102, cat: "كهرباء ومفاتيح ذكية", area: "بغداد - الكرادة", price: 30000, desc: "ربط سويتش لمس Wi-Fi وتثبيت إنارة مخفية.", status: "live", time: "قبل 5 دقائق" },
+        { id: 103, cat: "تبريد وتكييف", area: "بغداد - المنصور", price: 60000, desc: "غسل وتنظيف سبليت جداري وفحص الغاز.", status: "live", time: "قبل 9 دقائق" }
+      ]
+    };
+
+    function loadState(){
+      try{
+        const raw = localStorage.getItem("hirfi_iraq_state_v1");
+        return raw ? JSON.parse(raw) : structuredClone(DEFAULT_STATE);
+      }catch(e){
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+    let state = loadState();
+    function saveState(){
+      localStorage.setItem("hirfi_iraq_state_v1", JSON.stringify(state));
+    }
+
+    function fmt(n){ return Number(n || 0).toLocaleString("ar-IQ") + " د.ع"; }
+    function toast(msg){
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(window._t);
+      window._t = setTimeout(()=> el.style.display = "none", 2200);
+    }
+
+    function switchTab(name, btn){
+      ["feed","post","wallet","mine"].forEach(t=>{
+        document.getElementById("tab-"+t).classList.toggle("hidden", t !== name);
+      });
+      document.querySelectorAll(".nav-btn").forEach(b=> b.classList.remove("active"));
+      if(btn) btn.classList.add("active");
+      render();
+    }
+
+    function renderChips(){
+      const box = document.getElementById("categoryChips");
+      box.innerHTML = CATEGORIES.map(c=>
+        `<button class="chip ${c===activeCategory?'active':''}" onclick="setCat('${c}')">${c}</button>`
+      ).join("");
+    }
+    function setCat(c){ activeCategory = c; renderChips(); renderFeed(); }
+
+    function claimOrder(id){
+      const order = state.orders.find(o=> o.id === id);
+      if(!order || order.status !== "live") return;
+      const fee = Math.round(order.price * 0.10);
+      if(state.balance < fee){
+        toast("رصيد المحفظة لا يكفي لخصم العمولة 10%. اشحن عبر " + WALLET_PHONE);
+        switchTab("wallet", document.querySelector('[data-tab="wallet"]'));
+        return;
+      }
+      state.balance -= fee;
+      order.status = "booked";
+      state.tx.unshift({ id: Date.now(), text: `عمولة 10% - ${order.cat} (${order.area})`, amount: -fee, time: "الآن" });
+      saveState();
+      render();
+      toast("تم حجز الطلب واختفى عن بقية الحرفيين!");
+    }
+
+    function completeOrder(id){
+      const order = state.orders.find(o=> o.id === id);
+      if(!order) return;
+      order.status = "done";
+      saveState();
+      render();
+      toast("تم تسجيل إتمام الطلب.");
+    }
+
+    function addOrder(){
+      const cat = document.getElementById("pCat").value;
+      const area = document.getElementById("pArea").value.trim() || "بغداد";
+      const price = Number(document.getElementById("pPrice").value) || 25000;
+      const desc = document.getElementById("pDesc").value.trim() || "طلب صيانة عاجل.";
+      state.orders.unshift({ id: Date.now(), cat, area, price, desc, status: "live", time: "الآن" });
+      document.getElementById("pArea").value = "";
+      document.getElementById("pPrice").value = "";
+      document.getElementById("pDesc").value = "";
+      saveState();
+      toast("تم بث الطلب بنجاح.");
+      switchTab("feed", document.querySelector('[data-tab="feed"]'));
+    }
+
+    function topupWallet(){
+      const amt = Number(document.getElementById("topupAmount").value);
+      if(!amt || amt <= 0){ toast("أدخل مبلغاً صحيحاً."); return; }
+      state.balance += amt;
+      state.tx.unshift({ id: Date.now(), text: `شحن محفظة (${WALLET_PHONE})`, amount: amt, time: "الآن" });
+      document.getElementById("topupAmount").value = "";
+      saveState();
+      render();
+      toast("تمت إضافة الرصيد.");
+    }
+
+    function copyWallet(){
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(WALLET_PHONE).catch(()=>{});
+      }
+      toast("رقم المحفظة: " + WALLET_PHONE);
+    }
+
+    function resetDemo(){
+      state = structuredClone(DEFAULT_STATE);
+      saveState();
+      render();
+      toast("تمت إعادة الضبط.");
+    }
+
+    function renderFeed(){
+      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      const list = state.orders.filter(o=>{
+        if(o.status !== "live") return false;
+        if(activeCategory !== "الكل" && o.cat !== activeCategory) return false;
+        if(q && !(o.area + o.cat + o.desc).toLowerCase().includes(q)) return false;
+        return true;
+      });
+      const el = document.getElementById("feedList");
+      if(!list.length){
+        el.innerHTML = `<div class="card muted" style="text-align:center">لا توجد طلبات متاحة حالياً لهذا الفلتر.</div>`;
+        return;
+      }
+      el.innerHTML = list.map(o=>`
+        <div class="card">
+          <div class="row">
+            <span class="tag live">بث مباشر</span>
+            <span class="tag">${o.cat}</span>
+          </div>
+          <div class="title" style="margin-top:8px">${o.area} — ${fmt(o.price)}</div>
+          <div class="muted" style="margin-top:4px">${o.desc}</div>
+          <div class="meta">
+            <span>عمولة 10%: ${fmt(Math.round(o.price*0.10))}</span>
+            <span>• ${o.time}</span>
+          </div>
+          <div class="row" style="margin-top:12px">
+            <button class="btn btn-primary" style="flex:1" onclick="claimOrder(${o.id})">حجز سريع</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderMine(){
+      const list = state.orders.filter(o=> o.status !== "live");
+      const el = document.getElementById("mineList");
+      if(!list.length){
+        el.innerHTML = `<div class="card muted" style="text-align:center">لم تحجز أي طلب بعد.</div>`;
+        return;
+      }
+      el.innerHTML = list.map(o=>`
+        <div class="card">
+          <div class="row">
+            <span class="tag ${o.status==='done'?'live':'booked'}">${o.status==='done'?'منجز':'محجوز'}</span>
+            <strong>${fmt(o.price)}</strong>
+          </div>
+          <div class="title" style="margin-top:8px">${o.cat} — ${o.area}</div>
+          <div class="muted">${o.desc}</div>
+          ${o.status==='booked' ? `<button class="btn btn-ok" style="width:100%;margin-top:10px" onclick="completeOrder(${o.id})">تأكيد إتمام العمل</button>` : ""}
+        </div>
+      `).join("");
+    }
+
+    function renderWallet(){
+      document.getElementById("walletBalance").textContent = fmt(state.balance);
+      const el = document.getElementById("txList");
+      el.innerHTML = state.tx.slice(0,12).map(t=>`
+        <div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)">
+          <span>${t.text}</span>
+          <strong style="color:${t.amount>=0?'#34d399':'#fbbf24'}">${t.amount>=0?'+':''}${fmt(t.amount)}</strong>
+        </div>
+      `).join("");
+    }
+
+    function render(){
+      document.getElementById("statBalance").textContent = fmt(state.balance);
+      document.getElementById("statLive").textContent = state.orders.filter(o=>o.status==="live").length;
+      document.getElementById("statDone").textContent = state.orders.filter(o=>o.status!=="live").length;
+      renderFeed();
+      renderMine();
+      renderWallet();
+    }
+
+    document.getElementById("searchInput").addEventListener("input", renderFeed);
+    renderChips();
+    render();
+  </script>
 </body>
 </html>

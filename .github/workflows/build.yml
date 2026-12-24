@@ -17,23 +17,94 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
 
-      - name: Generate Gradle Wrapper safely
+      - name: Create clean Android WebView project if missing
         run: |
-          if [ ! -f "./gradlew" ]; then
-            gradle wrapper --gradle-version 8.7 --distribution-type bin --no-daemon || true
-          fi
-          if [ -f "./gradlew" ]; then
-            chmod +x gradlew
-            ./gradlew assembleDebug --stacktrace
-          else
-            gradle assembleDebug --stacktrace
+          if [ ! -f "app/build.gradle" ] && [ ! -f "app/build.gradle.kts" ]; then
+            mkdir -p android-webview/app/src/main/java/com/hirfi/iraq
+            mkdir -p android-webview/app/src/main/res/values
+            cat << 'EOF' > android-webview/settings.gradle
+            rootProject.name = "HirfiApp"
+            include ':app'
+            EOF
+            cat << 'EOF' > android-webview/build.gradle
+            buildscript {
+              repositories { google(); mavenCentral() }
+              dependencies { classpath 'com.android.tools.build:gradle:8.5.2' }
+            }
+            allprojects {
+              repositories { google(); mavenCentral() }
+            }
+            EOF
+            cat << 'EOF' > android-webview/app/build.gradle
+            plugins { id 'com.android.application' }
+            android {
+              namespace 'com.hirfi.iraq'
+              compileSdk 34
+              defaultConfig {
+                applicationId "com.hirfi.iraq"
+                minSdk 23
+                targetSdk 34
+                versionCode 1
+                versionName "1.0"
+              }
+              buildTypes {
+                release { minifyEnabled false }
+                debug { minifyEnabled false }
+              }
+            }
+            dependencies {
+              implementation 'androidx.appcompat:appcompat:1.7.0'
+              implementation 'androidx.webkit:webkit:1.11.0'
+            }
+            EOF
+            cat << 'EOF' > android-webview/app/src/main/AndroidManifest.xml
+            <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-permission android:name="android.permission.INTERNET" />
+              <application android:label="الحرفي المميز" android:usesCleartextTraffic="true">
+                <activity android:name=".MainActivity" android:exported="true">
+                  <intent-filter>
+                    <action android:name="android.intent.action.MAIN" />
+                    <category android:name="android.intent.category.LAUNCHER" />
+                  </intent-filter>
+                </activity>
+              </application>
+            </manifest>
+            EOF
+            cat << 'EOF' > android-webview/app/src/main/java/com/hirfi/iraq/MainActivity.java
+            package com.hirfi.iraq;
+            import android.os.Bundle;
+            import android.webkit.WebSettings;
+            import android.webkit.WebView;
+            import android.webkit.WebViewClient;
+            import androidx.appcompat.app.AppCompatActivity;
+            public class MainActivity extends AppCompatActivity {
+              @Override
+              protected void onCreate(Bundle savedInstanceState) {
+                super.onCreate(savedInstanceState);
+                WebView webView = new WebView(this);
+                WebSettings s = webView.getSettings();
+                s.setJavaScriptEnabled(true);
+                s.setDomStorageEnabled(true);
+                webView.setWebViewClient(new WebViewClient());
+                setContentView(webView);
+                webView.loadUrl("https://lionlove962-web.github.io/Herfa/");
+              }
+            }
+            EOF
+            gradle wrapper --gradle-version 8.7 --distribution-type bin -p android-webview
+            chmod +x android-webview/gradlew
+            (cd android-webview && ./gradlew assembleDebug --stacktrace)
+            cp android-webview/app/build/outputs/apk/debug/app-debug.apk app-debug.apk
           fi
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: hirfi-al-mumayaz-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: |
+            app/build/outputs/apk/debug/app-debug.apk
+            app-debug.apk
